@@ -184,6 +184,28 @@
       margin-bottom: 12px;
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .modal-card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
   </style>
 </head>
 <body>
@@ -251,6 +273,7 @@
             <button id="btnResume" class="success sm" onclick="resumeSelected()">Resume</button>
             <button id="btnApproveAll" class="sm" onclick="approveAllSelected()">Approve All Queue</button>
             <button class="secondary sm" onclick="exportSelected()">Export CSV</button>
+            <button id="btnDeleteCampaign" class="danger sm" onclick="deleteSelected()" style="display:none;">Delete Campaign</button>
           </div>
         </div>
       </div>
@@ -277,8 +300,24 @@
     </main>
   </div>
 
+  <div id="deleteCampaignModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" onclick="if (event.target === this) closeDeleteModal()">
+    <div class="modal-card">
+      <h3 id="deleteModalTitle">Delete Campaign</h3>
+      <p class="sub" id="deleteModalMessage" style="margin:0; color:var(--text);"></p>
+      <p class="sub" style="margin:8px 0 0;">This permanently removes the campaign along with its scanned businesses, scan cursors, send logs, and activity events.</p>
+      <div id="deleteModalError" class="sub" style="color:#fca5a5; margin-top:8px; display:none;"></div>
+      <div class="modal-actions">
+        <button type="button" class="secondary sm" id="btnCancelDelete" onclick="closeDeleteModal()">Cancel</button>
+        <button type="button" class="danger sm" id="btnConfirmDelete" onclick="confirmDeleteCampaign()">Delete Campaign</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     let selectedCampaignId = null;
+    let activeCampaign = null;
+    let pendingDeleteCampaignId = null;
+    let deleteInProgress = false;
     let activeTab = "queue";
     let configCache = null;
     let configInitialized = false;
@@ -327,7 +366,15 @@
       const camps = await api("/api/campaigns");
       const list = document.getElementById("campaignList");
       if (!camps.length) {
+        selectedCampaignId = null;
+        activeCampaign = null;
         list.innerHTML = '<div class="sub">Create a campaign above to begin scanning & outreach.</div>';
+        document.getElementById("campaignHeaderCard").style.display = "none";
+        document.getElementById("statsGrid").innerHTML = "";
+        ["queue", "businesses", "cursors", "sendlog", "events"].forEach(id => {
+          document.getElementById(`tab-${id}`).innerHTML = '<div class="sub">No campaign selected.</div>';
+        });
+        if (activeTab === "dnc") await renderDnc();
         return;
       }
       if (!selectedCampaignId || !camps.some(c => c.id === selectedCampaignId)) {
@@ -352,8 +399,12 @@
     }
 
     async function loadSelectedCampaign() {
-      if (!selectedCampaignId) return;
+      if (!selectedCampaignId) {
+        if (activeTab === "dnc") await renderDnc();
+        return;
+      }
       const camp = await api(`/api/campaigns/${selectedCampaignId}`);
+      activeCampaign = camp;
       const s = camp.stats;
 
       document.getElementById("campaignHeaderCard").style.display = "block";
@@ -363,6 +414,8 @@
 
       document.getElementById("btnPause").style.display = camp.status === "running" ? "inline-block" : "none";
       document.getElementById("btnResume").style.display = camp.status === "paused" ? "inline-block" : "none";
+      const canDelete = camp.status === "paused" || camp.status === "completed";
+      document.getElementById("btnDeleteCampaign").style.display = canDelete ? "inline-block" : "none";
 
       document.getElementById("statsGrid").innerHTML = [
         statBox("Scanned", s.scanned),
@@ -623,6 +676,61 @@
     function exportSelected() {
       window.location = `/api/campaigns/${selectedCampaignId}/export`;
     }
+    function deleteSelected() {
+      if (!activeCampaign || !selectedCampaignId) return;
+      if (activeCampaign.status !== "paused" && activeCampaign.status !== "completed") return;
+      pendingDeleteCampaignId = activeCampaign.id;
+      document.getElementById("deleteModalMessage").textContent =
+        `Are you sure you want to delete "${activeCampaign.name}" (${activeCampaign.status})?`;
+      const errEl = document.getElementById("deleteModalError");
+      errEl.style.display = "none";
+      errEl.textContent = "";
+      document.getElementById("btnConfirmDelete").disabled = false;
+      document.getElementById("btnCancelDelete").disabled = false;
+      document.getElementById("deleteCampaignModal").classList.add("open");
+    }
+    function closeDeleteModal() {
+      if (deleteInProgress) return;
+      pendingDeleteCampaignId = null;
+      document.getElementById("deleteCampaignModal").classList.remove("open");
+    }
+    async function confirmDeleteCampaign() {
+      if (!pendingDeleteCampaignId || deleteInProgress) return;
+      const targetId = pendingDeleteCampaignId;
+      const confirmBtn = document.getElementById("btnConfirmDelete");
+      const cancelBtn = document.getElementById("btnCancelDelete");
+      const errEl = document.getElementById("deleteModalError");
+      deleteInProgress = true;
+      confirmBtn.disabled = true;
+      cancelBtn.disabled = true;
+      errEl.style.display = "none";
+      try {
+        await api(`/api/campaigns/${targetId}`, { method: "DELETE" });
+        if (selectedCampaignId === targetId) {
+          selectedCampaignId = null;
+          activeCampaign = null;
+        }
+        deleteInProgress = false;
+        closeDeleteModal();
+        await loadCampaigns();
+      } catch (err) {
+        let msg = err.message || "Failed to delete campaign.";
+        try {
+          const parsed = JSON.parse(msg);
+          if (parsed && parsed.detail) msg = parsed.detail;
+        } catch (_) {}
+        errEl.textContent = msg;
+        errEl.style.display = "block";
+        deleteInProgress = false;
+        confirmBtn.disabled = false;
+        cancelBtn.disabled = false;
+      }
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.getElementById("deleteCampaignModal").classList.contains("open")) {
+        closeDeleteModal();
+      }
+    });
     async function approveOne(id) {
       const subject = document.getElementById(`subj-${id}`).value;
       const body = document.getElementById(`body-${id}`).value;

@@ -163,6 +163,16 @@ def create_app(
         updated = database.set_campaign_status(campaign_id, CampaignStatus.RUNNING, "Resumed via Web Dashboard")
         return {**updated, "stats": database.get_campaign_stats(campaign_id).model_dump()}  # type: ignore[arg-type]
 
+    @app.delete("/api/campaigns/{campaign_id}")
+    async def delete_campaign(campaign_id: str) -> dict[str, Any]:
+        try:
+            deleted = database.delete_campaign(campaign_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Campaign not found")
+        return {"deleted": True, "id": campaign_id}
+
     @app.post("/api/campaigns/{campaign_id}/approve-all")
     async def approve_all_drafts(campaign_id: str) -> dict[str, Any]:
         camp = database.get_campaign(campaign_id)

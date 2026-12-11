@@ -115,18 +115,20 @@ class EmailGenerator:
         links_block = "\n".join(optional_links) if optional_links else "- None provided (do NOT invent any portfolio/resume/booking URL; default CTA is replying to email or calling 6290344071)."
 
         system_instruction = (
-            f"You are {self.settings.sender_name}, writing a first-person cold outreach email as yourself.\n"
+            f"You are {self.settings.sender_name}, a software developer writing a first-person cold outreach email as yourself.\n"
             f"Contact: Phone {self.settings.sender_phone}, Email/Reply-To {self.settings.sender_email}.\n"
             "Tone: Warm, friendly, conversational, respectful, helpful, and concise. Never pushy, never robotic, "
             "and NEVER make unrealistic guarantees (no '#1 ranking guaranteed', no '10x overnight').\n"
             "STRICT RULES:\n"
             "1. Keep the initial email body (including greeting and sign-off) strictly UNDER 150 words.\n"
-            "2. Reference ONLY the verified audit observations provided below—never invent or assume unverified website flaws.\n"
-            "3. Clearly cover how you can help with: (a) custom mobile-friendly website & Google Business Profile setup/upgrade, "
+            "2. Explicitly introduce yourself as a software developer who can help their business grow.\n"
+            "3. Reference ONLY the verified audit observations provided below—never invent or assume unverified website flaws.\n"
+            "4. Briefly list their key niche needs (from the Niche Playbook Context) and clearly list how you can help them: "
+            "(a) custom mobile-friendly website & Google Business Profile setup/upgrade, "
             "(b) SEO & AI Search Optimization (Google Search, Maps, and AI assistants like ChatGPT, Gemini, Perplexity), and "
             "(c) targeted organic & local traffic tailored to their niche.\n"
-            "4. Only include Portfolio/Resume/Booking URLs if explicitly listed in Optional Links below.\n"
-            "5. Also produce a polite, brief 1-step follow-up email (under 90 words) for a few days later.\n"
+            "5. Only include Portfolio/Resume/Booking URLs if explicitly listed in Optional Links below.\n"
+            "6. Also produce a polite, brief 1-step follow-up email (under 90 words) for a few days later.\n"
             "Return ONLY valid JSON with keys: subject, body, followup_subject, followup_body."
         )
 
@@ -229,7 +231,7 @@ class EmailGenerator:
         # Ensure configured optional links & persona phone are present and word count < 150
         if self.settings.sender_name not in body:
             body = f"{body}\n\n{_format_signature(self.settings)}"
-        if _count_words(body) >= 150:
+        if _count_words(body) >= 150 or len(body.split()) >= 150:
             # Trim cleanly by falling back to structured concise template if LLM ran too verbose
             return self._generate_template(biz_name, city, playbook.key, audit, playbook)
 
@@ -247,7 +249,7 @@ class EmailGenerator:
         return (
             f"Hi {biz_name} team,\n\n"
             f"Just floating this back up in case my earlier note got buried. "
-            f"I'd love to share a couple of practical ideas to boost your website, Google Maps/SEO, and AI search visibility in {city}.\n\n"
+            f"As a software developer, I'd love to share a couple of practical ideas to help {biz_name} grow with a better website, Google Maps/SEO, and AI search visibility in {city}.\n\n"
             f"{cta}\n\n"
             f"{_format_signature(self.settings)}"
         )
@@ -268,41 +270,50 @@ class EmailGenerator:
         elif audit.category == AuditCategory.SOCIAL_ONLY:
             finding_line = f"I saw {biz_name} currently links to a social profile rather than your own website."
         elif audit.category == AuditCategory.NEEDS_WEBSITE_UPGRADE:
-            top_note = audit.notes[0].rstrip(".") if audit.notes else "there are a few technical and mobile usability gaps on your site"
+            top_note = audit.notes[0].rstrip(".") if audit.notes else "there are a few mobile and technical gaps on your site"
             finding_line = f"While checking {biz_name}'s site, I noticed {top_note[0].lower() + top_note[1:]}."
         else:
             top_note = audit.notes[0].rstrip(".") if audit.notes else "your site is missing key Schema.org structured data and metadata"
             finding_line = f"While reviewing {biz_name}'s website, I noticed {top_note[0].lower() + top_note[1:]}."
 
-        niche_feature = (
-            playbook.website_features[0].split(",")[0].strip().lower()
+        niche_label = playbook.display_name.lower()
+        need_1 = (
+            playbook.website_features[0].strip().rstrip(".")
             if playbook.website_features
-            else "mobile-friendly website and Google Business Profile"
+            else "A fast, mobile-friendly website with a clear booking or contact flow"
         )
-        traffic_goal = (
-            playbook.traffic_goals[0].rstrip(".")
+        need_2 = (
+            playbook.traffic_goals[0].strip().rstrip(".")
             if playbook.traffic_goals
-            else f"steady local inquiries in {city}"
+            else f"Stronger local visibility in {city} across Google Search, Maps, and AI assistants"
         )
 
         body = (
             f"Hi {biz_name} team,\n\n"
-            f"I'm {self.settings.sender_name}. {finding_line}\n\n"
-            f"I help {playbook.display_name.lower()} in {city} build a clean {niche_feature}, "
-            f"strengthen their Google Business Profile, and set up SEO and AI search optimization "
-            f"so you show up more clearly across Google Search, Maps, and AI assistants like ChatGPT, Gemini, and Perplexity—"
-            f"driving {traffic_goal[0].lower() + traffic_goal[1:]}.\n\n"
+            f"I'm {self.settings.sender_name}, a software developer who helps {niche_label} in {city} grow online. {finding_line}\n\n"
+            f"What {niche_label} need to grow:\n"
+            f"- {need_1[0].upper() + need_1[1:]}\n"
+            f"- {need_2[0].upper() + need_2[1:]}\n\n"
+            f"How I can help:\n"
+            f"- Build or upgrade a mobile-friendly website & Google Business Profile\n"
+            f"- Set up SEO and AI search optimization (Google, Maps, ChatGPT, Gemini, Perplexity) for steady local leads\n\n"
             f"{_format_cta(self.settings)}\n\n"
             f"{_format_signature(self.settings)}"
         )
 
-        # Guarantee strictly < 150 words even if niche strings are long
-        if _count_words(body) >= 150:
+        # Guarantee strictly < 150 words even if business/niche strings or signature links are long
+        if _count_words(body) >= 150 or len(body.split()) >= 150:
+            short_need_1 = " ".join(need_1.split()[:10]).rstrip(",;:")
+            short_need_2 = " ".join(need_2.split()[:10]).rstrip(",;:")
             body = (
                 f"Hi {biz_name} team,\n\n"
-                f"I'm {self.settings.sender_name}. {finding_line}\n\n"
-                f"I build mobile-friendly websites and Google Business Profiles, and handle SEO plus AI search optimization "
-                f"(Google, Maps, ChatGPT, Gemini, Perplexity) to bring more qualified local traffic to businesses in {city}.\n\n"
+                f"I'm {self.settings.sender_name}, a software developer who helps {niche_label} in {city} grow. {finding_line}\n\n"
+                f"Your niche needs:\n"
+                f"- {short_need_1[0].upper() + short_need_1[1:]}\n"
+                f"- {short_need_2[0].upper() + short_need_2[1:]}\n\n"
+                f"How I can help:\n"
+                f"- Mobile-friendly website & Google Business Profile\n"
+                f"- SEO & AI search optimization (Google, Maps, ChatGPT, Gemini, Perplexity)\n\n"
                 f"{_format_cta(self.settings)}\n\n"
                 f"{_format_signature(self.settings)}"
             )

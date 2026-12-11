@@ -361,6 +361,20 @@ class Database:
             )
         return self.get_campaign(campaign_id)
 
+    def delete_campaign(self, campaign_id: str) -> bool:
+        """Delete a paused or completed campaign and cascade its dependent rows."""
+        with self.transaction(immediate=True) as conn:
+            row = conn.execute(
+                "SELECT status FROM campaigns WHERE id = ?",
+                (campaign_id,),
+            ).fetchone()
+            if not row:
+                return False
+            if row["status"] not in (CampaignStatus.PAUSED.value, CampaignStatus.COMPLETED.value):
+                raise ValueError("Only paused or completed campaigns can be deleted.")
+            cur = conn.execute("DELETE FROM campaigns WHERE id = ?", (campaign_id,))
+            return cur.rowcount > 0
+
     def get_next_scan_cursor(self, campaign_id: str) -> dict[str, Any] | None:
         conn = self.connect()
         try:
