@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outreach Studio — {{ sender_name }}</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --indigo: #818cf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+    .sub { color: var(--muted); font-size: 0.85rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      font-weight: 600;
+    }
+    .badge.ok { border-color: #166534; color: #86efac; background: #052e16; }
+    .badge.warn { border-color: #854d0e; color: #fde047; background: #422006; }
+    .badge.info { border-color: #0369a1; color: #7dd3fc; background: #082f49; }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 1024px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .checkbox-grid label {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--accent);
+      color: #082f49;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    button.success { background: var(--green); color: #052e16; }
+    button.warn { background: var(--amber); color: #451a03; }
+    button.danger { background: var(--red); color: #fef2f2; }
+    button.sm { padding: 4px 10px; font-size: 0.78rem; }
+
+    .campaign-item {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .campaign-item.active { border-color: var(--accent); }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .stat-val { font-size: 1.5rem; font-weight: 700; }
+    .stat-lbl { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 14px; flex-wrap: wrap; }
+    .tab {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 6px 6px 0 0;
+      padding: 8px 14px;
+      border: 1px solid transparent;
+    }
+    .tab.active {
+      color: var(--text);
+      background: var(--panel-2);
+      border-color: var(--border);
+      border-bottom-color: var(--panel-2);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      background: #1e293b;
+      border: 1px solid var(--border);
+    }
+    .pill.no_website, .pill.needs_website_upgrade { border-color: #991b1b; color: #fca5a5; }
+    .pill.social_only, .pill.needs_seo_ai_upgrade { border-color: #92400e; color: #fcd34d; }
+    .pill.contacted, .pill.follow_up_sent, .pill.replied { border-color: #166534; color: #86efac; }
+    .pill.ready { border-color: #0369a1; color: #7dd3fc; }
+    .draft-card {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Outreach Studio</h1>
+      <div class="sub" id="personaLine">Loading sender profile...</div>
+    </div>
+    <div class="badges" id="headerBadges"></div>
+  </header>
+
+  <div class="container">
+    <aside>
+      <div class="card">
+        <h2>New Campaign</h2>
+        <form id="createCampaignForm">
+          <label>Campaign Name</label>
+          <input type="text" id="campName" placeholder="e.g. Mumbai Dentists Q1" required />
+
+          <label>Country</label>
+          <input type="text" id="campCountry" value="India" required />
+
+          <label>Cities (comma-separated, or leave empty with Nationwide Grid)</label>
+          <input type="text" id="campCities" placeholder="e.g. Mumbai, Pune" />
+
+          <div class="row" style="margin-top: 8px;">
+            <label style="margin:0; display:flex; gap:6px; align-items:center; color:var(--text);">
+              <input type="checkbox" id="campNationwide" /> Nationwide City Grid
+            </label>
+          </div>
+
+          <label>Target Niches</label>
+          <div class="checkbox-grid" id="nicheCheckboxes"></div>
+          <label>Extra Custom Niches (comma-separated)</label>
+          <input type="text" id="campExtraNiches" placeholder="e.g. yoga studios, cafes" />
+
+          <div class="row" style="margin-top: 12px;">
+            <label style="margin:0; display:flex; gap:6px; align-items:center; color:var(--text);">
+              <input type="checkbox" id="campAutoSend" /> Auto-Send
+            </label>
+            <label style="margin:0; display:flex; gap:6px; align-items:center; color:var(--text);">
+              <input type="checkbox" id="campDryRun" checked /> Dry-Run (Safe)
+            </label>
+          </div>
+
+          <button type="submit" style="width:100%; margin-top:14px;">Launch Campaign</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Campaigns</h2>
+        <div id="campaignList"><div class="sub">No campaigns yet.</div></div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="card" id="campaignHeaderCard" style="display:none;">
+        <div class="row" style="justify-content: space-between;">
+          <div>
+            <h2 style="margin:0;" id="activeCampTitle">—</h2>
+            <div class="sub" id="activeCampMeta">—</div>
+          </div>
+          <div class="row">
+            <button id="btnPause" class="warn sm" onclick="pauseSelected()">Pause</button>
+            <button id="btnResume" class="success sm" onclick="resumeSelected()">Resume</button>
+            <button id="btnApproveAll" class="sm" onclick="approveAllSelected()">Approve All Queue</button>
+            <button class="secondary sm" onclick="exportSelected()">Export CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="card">
+        <div class="tabs">
+          <button class="tab active" data-tab="queue" onclick="switchTab('queue')">Approval Queue</button>
+          <button class="tab" data-tab="businesses" onclick="switchTab('businesses')">Businesses & Audits</button>
+          <button class="tab" data-tab="cursors" onclick="switchTab('cursors')">Scan Cursors</button>
+          <button class="tab" data-tab="sendlog" onclick="switchTab('sendlog')">Send Log</button>
+          <button class="tab" data-tab="events" onclick="switchTab('events')">Activity &amp; Errors</button>
+          <button class="tab" data-tab="dnc" onclick="switchTab('dnc')">Do-Not-Contact</button>
+        </div>
+
+        <div id="tab-queue"></div>
+        <div id="tab-businesses" style="display:none;"></div>
+        <div id="tab-cursors" style="display:none;"></div>
+        <div id="tab-sendlog" style="display:none;"></div>
+        <div id="tab-events" style="display:none;"></div>
+        <div id="tab-dnc" style="display:none;"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let selectedCampaignId = null;
+    let activeTab = "queue";
+    let configCache = null;
+    let configInitialized = false;
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+        ...opts,
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || res.statusText);
+      }
+      return res.json();
+    }
+
+    async function loadConfig() {
+      configCache = await api("/api/config");
+      document.getElementById("personaLine").textContent =
+        `${configCache.sender_name} · ${configCache.sender_email} · ${configCache.sender_phone}`;
+
+      if (!configInitialized) {
+        document.getElementById("campAutoSend").checked = configCache.auto_send_default;
+        document.getElementById("campDryRun").checked = configCache.dry_run_default;
+        configInitialized = true;
+      }
+
+      const badges = [
+        `<span class="badge ${configCache.dry_run_default ? 'warn' : 'ok'}">${configCache.dry_run_default ? 'DRY_RUN=true' : 'LIVE SEND'}</span>`,
+        `<span class="badge info">Scanner: ${configCache.scanner_provider}</span>`,
+        `<span class="badge info">Mail: ${configCache.mail_provider}</span>`,
+        `<span class="badge">Hourly: ${configCache.send_counts.hourly}/${configCache.hourly_send_cap}</span>`,
+        `<span class="badge">Daily: ${configCache.send_counts.daily}/${configCache.daily_send_cap}</span>`,
+      ];
+      document.getElementById("headerBadges").innerHTML = badges.join("");
+
+      const box = document.getElementById("nicheCheckboxes");
+      if (!box.children.length) {
+        box.innerHTML = configCache.available_niches.map(n => `
+          <label><input type="checkbox" name="nicheOpt" value="${n}" ${n === 'dentists' || n === 'restaurants' ? 'checked' : ''}/> ${n.replace('_', ' ')}</label>
+        `).join("");
+      }
+    }
+
+    async function loadCampaigns() {
+      const camps = await api("/api/campaigns");
+      const list = document.getElementById("campaignList");
+      if (!camps.length) {
+        list.innerHTML = '<div class="sub">Create a campaign above to begin scanning & outreach.</div>';
+        return;
+      }
+      if (!selectedCampaignId || !camps.some(c => c.id === selectedCampaignId)) {
+        selectedCampaignId = camps[0].id;
+      }
+      list.innerHTML = camps.map(c => `
+        <div class="campaign-item ${c.id === selectedCampaignId ? 'active' : ''}" onclick="selectCampaign('${c.id}')">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${escapeHtml(c.name)}</strong>
+            <span class="pill">${c.status}</span>
+          </div>
+          <div class="sub">${escapeHtml(c.country)} · ${c.cities.length} cities · ${c.niches.join(', ')}</div>
+          <div class="sub">Scanned: ${c.stats.scanned} · Contacted: ${c.stats.contacted} · Queue: ${c.stats.ready}</div>
+        </div>
+      `).join("");
+      await loadSelectedCampaign();
+    }
+
+    function selectCampaign(id) {
+      selectedCampaignId = id;
+      loadCampaigns();
+    }
+
+    async function loadSelectedCampaign() {
+      if (!selectedCampaignId) return;
+      const camp = await api(`/api/campaigns/${selectedCampaignId}`);
+      const s = camp.stats;
+
+      document.getElementById("campaignHeaderCard").style.display = "block";
+      document.getElementById("activeCampTitle").textContent = `${camp.name} [${camp.status.toUpperCase()}]`;
+      document.getElementById("activeCampMeta").textContent =
+        `${camp.country} (${camp.cities.join(', ')}) · Niches: ${camp.niches.join(', ')} · AutoSend=${camp.auto_send} · DryRun=${camp.dry_run}`;
+
+      document.getElementById("btnPause").style.display = camp.status === "running" ? "inline-block" : "none";
+      document.getElementById("btnResume").style.display = camp.status === "paused" ? "inline-block" : "none";
+
+      document.getElementById("statsGrid").innerHTML = [
+        statBox("Scanned", s.scanned),
+        statBox("Eligible", s.eligible),
+        statBox("Contacted", s.contacted + s.follow_up_sent),
+        statBox("Remaining", s.remaining),
+        statBox("Failed", s.failed),
+        statBox("Awaiting Approval", s.awaiting_approval),
+        statBox("No Email Found", s.no_email_found),
+        statBox("Cursors Done", `${s.cursors_completed}/${s.cursors_total}`),
+      ].join("");
+
+      if (activeTab === "queue") await renderQueue();
+      else if (activeTab === "businesses") await renderBusinesses();
+      else if (activeTab === "cursors") renderCursors(camp.cursors);
+      else if (activeTab === "sendlog") await renderSendLog();
+      else if (activeTab === "events") await renderEvents();
+      else if (activeTab === "dnc") await renderDnc();
+    }
+
+    function statBox(label, val) {
+      return `<div class="stat-box"><div class="stat-val">${val}</div><div class="stat-lbl">${label}</div></div>`;
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+      ["queue", "businesses", "cursors", "sendlog", "events", "dnc"].forEach(id => {
+        document.getElementById(`tab-${id}`).style.display = id === tab ? "block" : "none";
+      });
+      loadSelectedCampaign();
+    }
+
+    async function renderQueue() {
+      const el = document.getElementById("tab-queue");
+      if (document.activeElement && el.contains(document.activeElement)) {
+        return;
+      }
+      const items = await api(`/api/campaigns/${selectedCampaignId}/businesses?outreach_status=ready&limit=100`);
+      const pending = items.filter(b => !b.approved);
+      if (!pending.length) {
+        el.innerHTML = `<div class="sub">No unapproved drafts waiting. (${items.length} approved ready to send.)</div>`;
+        return;
+      }
+      el.innerHTML = pending.map(b => `
+        <div class="draft-card">
+          <div class="row" style="justify-content:space-between;">
+            <div>
+              <strong>${escapeHtml(b.name)}</strong>
+              <span class="sub">(${escapeHtml(b.niche)} · ${escapeHtml(b.city)})</span>
+              <span class="pill ${b.audit_category}">${b.audit_category}</span>
+            </div>
+            <div class="mono">${escapeHtml(b.email || '')}</div>
+          </div>
+          <div class="sub" style="margin:6px 0;"><strong>Verified audit:</strong> ${escapeHtml((b.audit_notes || []).join(' '))}</div>
+          <label>Subject</label>
+          <input type="text" id="subj-${b.id}" value="${escapeAttr(b.draft_subject || '')}" />
+          <label>Body</label>
+          <textarea rows="6" id="body-${b.id}">${escapeHtml(b.draft_body || '')}</textarea>
+          <div class="row" style="margin-top:8px;">
+            <button class="success sm" onclick="approveOne('${b.id}')">Approve & Queue Send</button>
+            <button class="secondary sm" onclick="skipOne('${b.id}')">Skip</button>
+            <button class="danger sm" onclick="suppressEmail('${escapeAttr(b.email || '')}')">Suppress Email</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function renderBusinesses() {
+      const items = await api(`/api/campaigns/${selectedCampaignId}/businesses?limit=250`);
+      const el = document.getElementById("tab-businesses");
+      if (!items.length) {
+        el.innerHTML = '<div class="sub">No businesses scanned yet.</div>';
+        return;
+      }
+      el.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Business</th>
+              <th>Audit</th>
+              <th>Email</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${items.map(b => `
+              <tr>
+                <td>
+                  <strong>${escapeHtml(b.name)}</strong><br/>
+                  <span class="sub">${escapeHtml(b.niche)} · ${escapeHtml(b.city)}</span><br/>
+                  ${b.website ? `<span class="mono">${escapeHtml(b.website)}</span>` : '<span class="sub">No website</span>'}
+                </td>
+                <td>
+                  <span class="pill ${b.audit_category || ''}">${b.audit_category || 'pending'}</span><br/>
+                  <span class="sub">${escapeHtml(b.audit_summary || '')}</span>
+                </td>
+                <td>
+                  <div class="mono">${escapeHtml(b.email || '—')}</div>
+                  <div class="sub">${b.email_status}</div>
+                </td>
+                <td>
+                  <span class="pill ${b.outreach_status}">${b.outreach_status}</span>
+                  ${b.skip_reason ? `<div class="sub">${escapeHtml(b.skip_reason)}</div>` : ''}
+                  ${b.last_error ? `<div class="sub" style="color:#fca5a5;">${escapeHtml(b.last_error)}</div>` : ''}
+                </td>
+                <td>
+                  <div class="row">
+                    ${b.outreach_status === 'contacted' || b.outreach_status === 'follow_up_sent' ? `<button class="secondary sm" onclick="markReplied('${b.id}')">Mark Replied</button>` : ''}
+                    ${b.email ? `<button class="danger sm" onclick="suppressEmail('${escapeAttr(b.email)}')">DNC</button>` : ''}
+                  </div>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderCursors(cursors) {
+      const el = document.getElementById("tab-cursors");
+      el.innerHTML = `
+        <table>
+          <thead><tr><th>City</th><th>Niche</th><th>Adapter</th><th>Grid</th><th>Page Token</th><th>Results</th><th>Status</th></tr></thead>
+          <tbody>
+            ${cursors.map(c => `
+              <tr>
+                <td>${escapeHtml(c.city)}</td>
+                <td>${escapeHtml(c.niche)}</td>
+                <td>${escapeHtml(c.adapter)}</td>
+                <td>${c.grid_index}</td>
+                <td class="mono">${c.page_token ? escapeHtml(c.page_token.slice(0, 18)) + '…' : '—'}</td>
+                <td>${c.results_count}</td>
+                <td><span class="pill">${c.status}</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function renderSendLog() {
+      const logs = await api(`/api/send-log?campaign_id=${selectedCampaignId}&limit=100`);
+      const el = document.getElementById("tab-sendlog");
+      if (!logs.length) {
+        el.innerHTML = '<div class="sub">No emails sent yet in this campaign.</div>';
+        return;
+      }
+      el.innerHTML = `
+        <table>
+          <thead><tr><th>Time (UTC)</th><th>Recipient</th><th>Type</th><th>Provider</th><th>Dry Run</th><th>Message ID</th></tr></thead>
+          <tbody>
+            ${logs.map(l => `
+              <tr>
+                <td class="mono">${escapeHtml(l.sent_at)}</td>
+                <td class="mono">${escapeHtml(l.recipient_email)}</td>
+                <td>${escapeHtml(l.message_type)}</td>
+                <td>${escapeHtml(l.provider)}</td>
+                <td>${l.dry_run ? 'Yes' : 'No'}</td>
+                <td class="mono">${escapeHtml(l.provider_message_id || '')}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function renderEvents() {
+      const events = await api(`/api/events?campaign_id=${selectedCampaignId}&limit=100`);
+      const el = document.getElementById("tab-events");
+      if (!events.length) {
+        el.innerHTML = '<div class="sub">No events recorded yet.</div>';
+        return;
+      }
+      el.innerHTML = `
+        <table>
+          <thead><tr><th>Time (UTC)</th><th>Event</th><th>Detail</th></tr></thead>
+          <tbody>
+            ${events.map(ev => `
+              <tr>
+                <td class="mono">${escapeHtml(ev.created_at)}</td>
+                <td><span class="pill ${ev.event_type.includes('error') ? 'no_website' : ''}">${escapeHtml(ev.event_type)}</span></td>
+                <td style="${ev.event_type.includes('error') ? 'color:#fca5a5;' : ''}">${escapeHtml(ev.detail || '')}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function renderDnc() {
+      const list = await api("/api/suppressions");
+      const el = document.getElementById("tab-dnc");
+      el.innerHTML = `
+        <div class="row" style="margin-bottom:12px;">
+          <input type="text" id="dncEmail" placeholder="Email to suppress (optional)" style="max-width:260px;" />
+          <input type="text" id="dncDomain" placeholder="Domain to suppress (optional)" style="max-width:260px;" />
+          <button class="danger sm" onclick="addDnc()">Add Suppression</button>
+        </div>
+        <table>
+          <thead><tr><th>Email</th><th>Domain</th><th>Reason</th><th>Added</th><th></th></tr></thead>
+          <tbody>
+            ${list.map(s => `
+              <tr>
+                <td class="mono">${escapeHtml(s.email || '—')}</td>
+                <td class="mono">${escapeHtml(s.domain || '—')}</td>
+                <td>${escapeHtml(s.reason)}</td>
+                <td class="mono">${escapeHtml(s.created_at)}</td>
+                <td><button class="secondary sm" onclick="removeDnc(${s.id})">Remove</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    document.getElementById("createCampaignForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const citiesRaw = document.getElementById("campCities").value;
+      const cities = citiesRaw.split(",").map(s => s.trim()).filter(Boolean);
+      const checked = Array.from(document.querySelectorAll('input[name="nicheOpt"]:checked')).map(i => i.value);
+      const extra = document.getElementById("campExtraNiches").value.split(",").map(s => s.trim()).filter(Boolean);
+      const niches = Array.from(new Set([...checked, ...extra]));
+      if (!niches.length) {
+        alert("Please select at least one niche.");
+        return;
+      }
+      const created = await api("/api/campaigns", {
+        method: "POST",
+        body: JSON.stringify({
+          name: document.getElementById("campName").value,
+          country: document.getElementById("campCountry").value,
+          cities,
+          niches,
+          nationwide_grid: document.getElementById("campNationwide").checked,
+          auto_send: document.getElementById("campAutoSend").checked,
+          dry_run: document.getElementById("campDryRun").checked,
+        }),
+      });
+      selectedCampaignId = created.id;
+      document.getElementById("campName").value = "";
+      await loadCampaigns();
+    });
+
+    async function pauseSelected() {
+      await api(`/api/campaigns/${selectedCampaignId}/pause`, { method: "POST" });
+      await loadCampaigns();
+    }
+    async function resumeSelected() {
+      await api(`/api/campaigns/${selectedCampaignId}/resume`, { method: "POST" });
+      await loadCampaigns();
+    }
+    async function approveAllSelected() {
+      await api(`/api/campaigns/${selectedCampaignId}/approve-all`, { method: "POST" });
+      await loadCampaigns();
+    }
+    function exportSelected() {
+      window.location = `/api/campaigns/${selectedCampaignId}/export`;
+    }
+    async function approveOne(id) {
+      const subject = document.getElementById(`subj-${id}`).value;
+      const body = document.getElementById(`body-${id}`).value;
+      await api(`/api/businesses/${id}/approve`, {
+        method: "POST",
+        body: JSON.stringify({ subject, body }),
+      });
+      await loadCampaigns();
+    }
+    async function skipOne(id) {
+      await api(`/api/businesses/${id}/skip`, { method: "POST" });
+      await loadCampaigns();
+    }
+    async function markReplied(id) {
+      await api(`/api/businesses/${id}/replied`, { method: "POST" });
+      await loadCampaigns();
+    }
+    async function suppressEmail(email) {
+      if (!email) return;
+      await api("/api/suppressions", { method: "POST", body: JSON.stringify({ email, reason: "manual_dashboard" }) });
+      await loadCampaigns();
+    }
+    async function addDnc() {
+      const email = document.getElementById("dncEmail").value.trim() || null;
+      const domain = document.getElementById("dncDomain").value.trim() || null;
+      if (!email && !domain) return;
+      await api("/api/suppressions", { method: "POST", body: JSON.stringify({ email, domain, reason: "manual_dashboard" }) });
+      await renderDnc();
+    }
+    async function removeDnc(id) {
+      await api(`/api/suppressions/${id}`, { method: "DELETE" });
+      await renderDnc();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function escapeAttr(s) {
+      return escapeHtml(s).replace(/'/g, "&#39;");
+    }
+
+    async function refresh() {
+      await loadConfig();
+      await loadCampaigns();
+    }
+    refresh();
+    setInterval(refresh, 4500);
+  </script>
+</body>
+</html>

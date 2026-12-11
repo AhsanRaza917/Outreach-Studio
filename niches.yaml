@@ -1,0 +1,207 @@
+niches:
+  dentists:
+    display_name: "Dental Clinics & Dentists"
+    search_queries:
+      - "dentist"
+      - "dental clinic"
+    osm_tags:
+      - key: "amenity"
+        value: "dentist"
+      - key: "healthcare"
+        value: "dentist"
+    pain_points:
+      - "Patients comparing clinics on Google Maps and AI assistants often choose the clinic with clearer services, reviews, and instant appointment booking."
+      - "Outdated or non-mobile sites lose emergency and cosmetic dental leads before they ever call."
+    website_features:
+      - "Mobile-first service pages (implants, whitening, emergency care) with instant appointment request forms"
+      - "Click-to-call header, clear insurance/hours info, and verified Google Business Profile alignment"
+    seo_ai_angles:
+      - "Local 'dentist near me' Google Search & Maps visibility plus Dentist/MedicalClinic Schema.org JSON-LD so AI tools recommend your practice accurately"
+    traffic_goals:
+      - "Higher-intent local patient inquiries and booked consultations from Google Search, Maps, and AI answers"
+    subject_angles:
+      - "Quick idea for {business_name}'s local patient visibility"
+      - "Helping more {city} patients find {business_name}"
+
+  restaurants:
+    display_name: "Restaurants & Cafes"
+    search_queries:
+      - "restaurant"
+      - "cafe"
+    osm_tags:
+      - key: "amenity"
+        value: "restaurant"
+      - key: "amenity"
+        value: "cafe"
+    pain_points:
+      - "Diners searching on mobile or asking AI assistants where to eat skip places with PDF-only menus, missing hours, or third-party-only links."
+      - "Relying solely on social pages or delivery apps eats into margins and limits direct table bookings."
+    website_features:
+      - "Fast mobile menu (not a slow PDF), table reservation / direct order CTA, and embedded Google Maps directions"
+      - "Clean photo showcase and updated Google Business Profile hours & dishes"
+    seo_ai_angles:
+      - "Restaurant Schema.org markup (cuisine, menu, hours, location) so Google Maps and AI assistants like ChatGPT and Gemini surface you for local dining queries"
+    traffic_goals:
+      - "More direct table reservations, foot traffic, and commission-free local orders"
+    subject_angles:
+      - "Quick thought on {business_name}'s online menu & visibility"
+      - "Helping {city} diners find {business_name} faster"
+
+  contractors:
+    display_name: "Home Services & Contractors"
+    search_queries:
+      - "plumber"
+      - "electrician"
+      - "contractor"
+      - "roofing"
+      - "hvac"
+    osm_tags:
+      - key: "craft"
+        value: "plumber"
+      - key: "craft"
+        value: "electrician"
+      - key: "craft"
+        value: "carpenter"
+      - key: "craft"
+        value: "roofer"
+    pain_points:
+      - "Homeowners needing urgent repairs call the first trustworthy company they see in local search—if your site feels outdated or lacks a quick quote form, leads go elsewhere."
+      - "Without structured service-area pages, you miss high-intent searches across nearby neighborhoods."
+    website_features:
+      - "Mobile-friendly service & service-area pages with fast 60-second quote request forms and prominent phone CTA"
+      - "Trust signals (project photos, licensing badges, verified reviews) and complete Google Business Profile setup"
+    seo_ai_angles:
+      - "LocalBusiness / HomeAndConstructionBusiness JSON-LD and neighborhood SEO so you appear in Google Maps packs and AI service recommendations"
+    traffic_goals:
+      - "Steady inbound quote requests and emergency service calls from high-intent local homeowners"
+    subject_angles:
+      - "Getting more local quote requests for {business_name}"
+      - "Quick website & local search idea for {business_name}"
+
+  salons:
+    display_name: "Salons, Spas & Barbershops"
+    search_queries:
+      - "hair salon"
+      - "beauty salon"
+      - "barbershop"
+    osm_tags:
+      - key: "shop"
+        value: "hairdresser"
+      - key: "shop"
+        value: "beauty"
+    pain_points:
+      - "Relying only on Instagram makes it harder for new locals searching Google or AI assistants for top salons in {city} to discover and book you."
+      - "Unclear pricing or slow mobile pages cause first-time visitors to bounce."
+    website_features:
+      - "Clean, mobile-friendly service & pricing menu with an easy booking request or WhatsApp/call button"
+      - "Gallery showcase and Google Business Profile optimization"
+    seo_ai_angles:
+      - "BeautySalon / HairSalon Schema.org structured data and local keyword optimization so new clients find you on Maps and AI search"
+    traffic_goals:
+      - "Consistent new-client bookings from people actively searching for salon services in {city}"
+    subject_angles:
+      - "Helping new {city} clients find and book {business_name}"
+      - "Quick website & Google visibility note for {business_name}"
+
+  clinics:
+    display_name: "Medical Clinics & Healthcare"
+    search_queries:
+      - "medical clinic"
+      - "physiotherapy clinic"
+      - "urgent care"
+    osm_tags:
+      - key: "amenity"
+        value: "clinic"
+      - key: "amenity"
+        value: "doctors"
+    pain_points:
+      - "Patients increasingly ask Google and AI assistants for trusted local specialists; missing structured data or outdated sites reduce patient confidence."
+      - "Confusing navigation or hard-to-find phone/booking links cost high-value appointments."
+    website_features:
+      - "Accessible, fast-loading mobile site with clear practitioner profiles, specialties, and simple appointment intake"
+      - "Verified Google Business Profile with accurate departments, hours, and directions"
+    seo_ai_angles:
+      - "MedicalClinic Schema.org JSON-LD, local 'near me' SEO, and clean metadata so search engines and AI assistants recommend your clinic accurately"
+    traffic_goals:
+      - "More qualified local patient bookings without relying solely on paid ads"
+    subject_angles:
+      - "Improving local & AI search visibility for {business_name}"
+      - "Quick online presence note for {business_name}"
+
+  law_firms:
+    display_name: "Law Firms & Legal Practices"
+    search_queries:
+      - "law firm"
+      - "lawyer"
+      - "attorney"
+    osm_tags:
+      - key: "office"
+        value: "lawyer"
+    pain_points:
+      - "Prospective clients evaluate credibility within seconds; an outdated, slow, or insecure website undermines trust before a consultation is booked."
+      - "AI search tools increasingly summarize local legal options—firms without clear structured data get left out."
+    website_features:
+      - "Authoritative, mobile-optimized practice area pages, attorney bios, and confidential consultation request forms"
+      - "HTTPS security, clean hierarchy, and polished Google Business Profile presence"
+    seo_ai_angles:
+      - "LegalService / Attorney Schema.org markup and practice-area local SEO for high-intent searches and AI referrals"
+    traffic_goals:
+      - "More qualified consultation inquiries for your core practice areas"
+    subject_angles:
+      - "Quick note on {business_name}'s search & AI visibility"
+      - "Helping local clients find {business_name} online"
+
+  real_estate:
+    display_name: "Real Estate Agencies & Brokers"
+    search_queries:
+      - "real estate agency"
+      - "property consultant"
+    osm_tags:
+      - key: "office"
+        value: "estate_agent"
+    pain_points:
+      - "Buyers and sellers search specific neighborhoods and ask AI tools for reputable local agents—weak SEO leaves leads to large aggregators."
+    website_features:
+      - "Fast mobile property showcase, neighborhood guides, and seller valuation / buyer inquiry forms"
+    seo_ai_angles:
+      - "RealEstateAgent JSON-LD schema and hyper-local SEO targeting neighborhood searches"
+    traffic_goals:
+      - "Direct buyer and seller leads without overpaying for third-party portals"
+    subject_angles:
+      - "Capturing more direct local leads for {business_name}"
+
+  auto_repair:
+    display_name: "Auto Repair & Detailing"
+    search_queries:
+      - "auto repair"
+      - "car mechanic"
+    osm_tags:
+      - key: "shop"
+        value: "car_repair"
+    pain_points:
+      - "Drivers with car trouble search on their phones and call the shop with clear services, HTTPS trust, and immediate click-to-call."
+    website_features:
+      - "Mobile-first service list, transparent estimate request form, and click-to-call + Google Maps integration"
+    seo_ai_angles:
+      - "AutoRepair Schema.org markup and local map pack optimization"
+    traffic_goals:
+      - "More inbound repair calls and bay bookings from nearby drivers"
+    subject_angles:
+      - "Quick way to bring more local drivers to {business_name}"
+
+  default:
+    display_name: "Local Businesses"
+    search_queries:
+      - "{niche}"
+    osm_tags: []
+    pain_points:
+      - "Potential customers checking Google Search, Maps, or AI assistants often pass over businesses without a fast, clear, well-structured website."
+    website_features:
+      - "Custom mobile-friendly website, clear service overview, easy contact/booking flow, and polished Google Business Profile"
+    seo_ai_angles:
+      - "On-page SEO, Schema.org JSON-LD structured data, and AI-search readiness so Google, ChatGPT, Gemini, and Perplexity understand and surface your business"
+    traffic_goals:
+      - "Consistent organic and local traffic from customers actively looking for your services"
+    subject_angles:
+      - "Quick idea for {business_name}'s website & local visibility"
+      - "Helping more {city} customers find {business_name}"
